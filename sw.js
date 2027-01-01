@@ -1,5 +1,5 @@
 self.addEventListener('install', event => {
-    self.skipWaiting();
+    self.skipWaiting(); // Paksa SW aktif langsung tanpa menunggu tab ditutup
 });
 
 self.addEventListener('fetch', event => {});
