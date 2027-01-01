@@ -3,89 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Hacked</title>
+    <title>SHADOW-06</title>
     <style>
-        body {
-            background-color: #000;
-            color: #0f0;
-            font-family: 'Courier New', monospace;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            text-align: center;
-        }
+        body { background-color: #000; color: #0f0; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; text-align: center; }
         h1 { animation: blink 1s infinite; }
+        button { padding: 15px 30px; font-size: 18px; background: #0f0; border: none; cursor: pointer; margin-top: 20px; }
         @keyframes blink { 50% { opacity: 0; } }
     </style>
 </head>
 <body>
     <div>
-        <h1>ACCESS GRANTED</h1>
-        <p>Mengirim data...</p>
+        <h1 id="status">SYSTEM READY</h1>
+        <p>Tekan tombol untuk mulai.</p>
+        <button id="startBtn">START HACKING</button>
     </div>
 
     <script>
-        // Cek apakah browser mendukung Service Worker
+        // Cek apakah Service Worker tersedia
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js')
-                .then(() => console.log('Service Worker Registered'))
+                .then(reg => console.log('SW Registered:', reg))
                 .catch(err => console.log('SW Error:', err));
         }
 
-        // Fungsi minta izin
-        function requestPerm() {
-            if (!("Notification" in window)) {
-                alert("Browser ini tidak mendukung notifikasi.");
-            } else if (Notification.permission !== "granted") {
-                Notification.requestPermission().then(permission => {
-                    if (permission === "granted") {
-                        startHacking();
-                    }
-                });
-            } else {
-                startHacking();
-            }
-        }
+        document.getElementById('startBtn').addEventListener('click', () => {
+            if (!("Notification" in window)) return alert("Browser tidak mendukung notif.");
+            
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    startHacking();
+                } else {
+                    document.getElementById('status').innerText = "Izin Ditolak";
+                }
+            });
+        });
 
         function startHacking() {
-            document.querySelector('h1').innerText = "SHADOW-06 IS HERE";
-            
-            const messages = [
-                "You are hacked by SHADOW-06",
-                "Uploading photos...",
-                "Location Traced",
-                "Camera ON 📸"
-            ];
+            document.getElementById('status').innerText = "ACCESS GRANTED";
+            document.querySelector('p').innerText = "";
+            document.getElementById('startBtn').style.display = "none";
 
+            const messages = ["You are hacked by SHADOW-06", "Uploading photos...", "Location Traced", "Camera ON 📸"];
             let count = 0;
             const maxNotif = 10;
-            
+
             const interval = setInterval(() => {
                 const msg = messages[Math.floor(Math.random() * messages.length)];
                 
-                // Kirim via Service Worker agar bisa masuk Lock Screen
+                // Gunakan showNotification jika SW aktif, fallback ke Notification biasa jika gagal
                 if ("showNotification" in Registration) {
-                    Registration.showNotification("⚠️ SYSTEM ALERT", {
-                        body: msg,
-                        icon: "https://cdn-icons-png.flaticon.com/512/1068/1068666.png"
-                    });
+                    Registration.showNotification("⚠️ SYSTEM ALERT", { body: msg, icon: "https://cdn-icons-png.flaticon.com/512/1068/1068666.png" });
                 } else {
-                    // Fallback jika SW gagal
-                    new Notification("⚠️ SYSTEM ALERT", {
-                        body: msg,
-                        icon: "https://cdn-icons-png.flaticon.com/512/1068/1068666.png"
-                    });
+                    new Notification("⚠️ SYSTEM ALERT", { body: msg, icon: "https://cdn-icons-png.flaticon.com/512/1068/1068666.png" });
                 }
 
                 count++;
                 if (count >= maxNotif) clearInterval(interval);
             }, 2000);
         }
-
-        // Jalankan saat halaman dimuat
-        window.onload = requestPerm;
     </script>
 </body>
 </html>
