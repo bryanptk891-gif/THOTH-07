@@ -1,141 +1,159 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SHADOW-06</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHADOW-06</title>
 
-<style>
-* { box-sizing: border-box; }
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-body {
-    background: #000;
-    color: #00ff41;
-    font-family: monospace;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
-    text-align: center;
-}
+        body {
+            background: #000;
+            color: #00ff41;
+            font-family: monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
 
-.container {
-    width: 90%;
-    max-width: 420px;
-    padding: 30px 20px;
-    border: 1px solid #00ff41;
-    box-shadow: 0 0 20px #00ff4133;
-}
+        .container {
+            width: 90%;
+            max-width: 420px;
+            padding: 30px 20px;
+            border: 1px solid #00ff41;
+            box-shadow: 0 0 20px #00ff4133;
+        }
 
-h1 { animation: blink 1s infinite; }
+        h1 {
+            animation: blink 1s infinite;
+        }
 
-button {
-    padding: 15px 30px;
-    background: #00ff41;
-    color: #000;
-    border: none;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 20px;
-}
+        button {
+            padding: 15px 30px;
+            margin-top: 20px;
+            background: #00ff41;
+            color: #000;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
 
-button:disabled {
-    opacity: .5;
-}
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
 
-#status {
-    margin-top: 20px;
-    font-size: 13px;
-}
+        #status {
+            margin-top: 20px;
+            font-size: 13px;
+        }
 
-@keyframes blink {
-    50% { opacity: .4; }
-}
-</style>
+        @keyframes blink {
+            50% {
+                opacity: 0.4;
+            }
+        }
+    </style>
 </head>
 
 <body>
+    <div class="container">
+        <h1>SHADOW-06</h1>
+        <p>PRANK SIMULATION</p>
 
-<div class="container">
-    <h1>SHADOW-06</h1>
-    <p>SOMETHING</p>
+        <button id="startBtn">START</button>
 
-    <button id="startBtn">START</button>
+        <div id="status">SYSTEM READY</div>
+    </div>
 
-    <div id="status">SYSTEM READY</div>
-</div>
+    <script>
+        const button = document.getElementById("startBtn");
+        const statusText = document.getElementById("status");
 
-<script>
-const button = document.getElementById("startBtn");
-const status = document.getElementById("status");
+        const messages = [
+            "ACCESSING ACCOUNT...",
+            "SCANNING IMAGE FILES...",
+            "RESETTING SYSTEM...",
+            "CHECKING DATA LEAK...",
+            "SENDING YOUR PASSWORD AND EMAIL TO SHADOW-06...",
+"DOXXING YOUR ACCOUNT..."
+        ];
 
-const messages = [
-    "SHADOW-06 GETTING ACCESS TO YOUR ACCOUNT",
-    "SEND IMAGE FILE TO SHADOW-06",
-    "YOUR SYSTEM GET RESET",
-    "YOUR DATA HAS BEEN LEAK",
-    "SEND PASSWORD AND EMAIL TO SHADOW-06"
-];
+        const TOTAL_NOTIFICATIONS = 20;
+        const INTERVAL = 2000;
 
-let running = false;
+        let running = false;
 
-const delay = ms =>
-    new Promise(resolve => setTimeout(resolve, ms));
+        const delay = ms =>
+            new Promise(resolve => setTimeout(resolve, ms));
 
-button.addEventListener("click", async () => {
-    if (running) return;
+        button.addEventListener("click", async () => {
+            if (running) return;
 
-    running = true;
-    button.disabled = true;
+            running = true;
+            button.disabled = true;
 
-    try {
-        if (!("Notification" in window)) {
-            throw new Error("Notification tidak didukung");
-        }
+            try {
+                if (!("Notification" in window)) {
+                    throw new Error("Notification tidak didukung");
+                }
 
-        if (!("serviceWorker" in navigator)) {
-            throw new Error("Service Worker tidak didukung");
-        }
+                if (!("serviceWorker" in navigator)) {
+                    throw new Error("Service Worker tidak didukung");
+                }
 
-        const permission =
-            await Notification.requestPermission();
+                const permission =
+                    await Notification.requestPermission();
 
-        if (permission !== "granted") {
-            throw new Error("Izin notifikasi ditolak");
-        }
+                if (permission !== "granted") {
+                    throw new Error("Izin notifikasi ditolak");
+                }
 
-        await navigator.serviceWorker.register("./sw.js");
+                await navigator.serviceWorker.register("./sw.js");
 
-        const registration =
-            await navigator.serviceWorker.ready;
+                const registration =
+                    await navigator.serviceWorker.ready;
 
-        status.textContent = "RUNNING BUG...";
+                statusText.textContent = "SIMULATION RUNNING...";
 
-        for (let i = 0; i < 5; i++) {
-    const message =
-        messages[Math.floor(Math.random() * messages.length)];
+                for (let i = 0; i < TOTAL_NOTIFICATIONS; i++) {
+                    const message =
+                        messages[
+                            Math.floor(Math.random() * messages.length)
+                        ];
 
-    status.textContent = "SIMULATION STEP " + (i + 1);
+                    statusText.textContent =
+                        `SIMULATION STEP ${i + 1}/${TOTAL_NOTIFICATIONS}`;
 
-    console.log("Step:", i + 1, message);
+                    await registration.showNotification("SHADOW-06", {
+                        body: message,
+                        tag: `shadow-${i}-${Date.now()}`,
+                        requireInteraction: false,
+                        silent: false
+                    });
 
-    await delay(2000);
-}
+                    if (i < TOTAL_NOTIFICATIONS - 1) {
+                        await delay(INTERVAL);
+                    }
+                }
 
-status.textContent = "BUGGING SUCCESSFUL";
+                statusText.textContent = "SIMULATION FINISHED";
 
-    } catch (error) {
-        status.textContent = "ERROR: " + error.message;
+            } catch (error) {
+                statusText.textContent = "ERROR: " + error.message;
 
-    } finally {
-        running = false;
-        button.disabled = false;
-    }
-});
-</script>
-
+            } finally {
+                running = false;
+                button.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>
