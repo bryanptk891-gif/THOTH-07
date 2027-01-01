@@ -7,12 +7,14 @@
 <title>SHADOW-06</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     background: #000;
     color: #00ff41;
-    font-family: monospace;
+    font-family: 'Courier New', monospace;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -29,20 +31,23 @@ body {
     box-shadow: 0 0 20px #00ff4133;
 }
 
-h1 { animation: blink 1s infinite; }
+h1 {
+    animation: blink 1s infinite;
+}
 
 button {
     padding: 15px 30px;
     background: #00ff41;
-    color: black;
+    color: #000;
     border: none;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 20px;
 }
 
 button:disabled {
-    opacity: .5;
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
@@ -52,7 +57,7 @@ button:disabled {
 }
 
 @keyframes blink {
-    50% { opacity: .4; }
+    50% { opacity: 0.4; }
 }
 </style>
 </head>
@@ -63,9 +68,9 @@ button:disabled {
     <h1>SHADOW-06</h1>
     <p>NOTIFICATION SIMULATOR</p>
 
-    <button id="startBtn">START TEST</button>
+    <button id="startBtn">START</button>
 
-    <div id="status">SYSTEM READY</div>
+    <div id="status">CODE READY</div>
 </div>
 
 <script>
@@ -73,14 +78,6 @@ button:disabled {
 
 const status = document.getElementById("status");
 const button = document.getElementById("startBtn");
-
-const messages = [
-    "SHADOW-06 ACCESS DETECTED",
-    "PNG FILE UPLOAD SIMULATION",
-    "SYSTEM RESET SIMULATION",
-    "DATA RESET SIMULATION",
-    "PASSWORD SECURITY CHECK"
-];
 
 let running = false;
 
@@ -91,17 +88,15 @@ async function startTest() {
     button.disabled = true;
 
     try {
-        status.textContent = "CHECKING BROWSER...";
+        status.textContent = "CHECKING SYSTEM...";
 
         if (!("Notification" in window)) {
-            throw new Error("Notification tidak didukung");
+            throw new Error("Browser tidak mendukung notifikasi");
         }
 
         if (!("serviceWorker" in navigator)) {
             throw new Error("Service Worker tidak didukung");
         }
-
-        status.textContent = "REQUESTING PERMISSION...";
 
         const permission = await Notification.requestPermission();
 
@@ -109,23 +104,23 @@ async function startTest() {
             throw new Error("Izin notifikasi belum diberikan");
         }
 
-        status.textContent = "REGISTERING SERVICE WORKER...";
+        status.textContent = "CONNECTING...";
 
         await navigator.serviceWorker.register("./sw.js");
 
         const registration = await navigator.serviceWorker.ready;
 
-        status.textContent = "SENDING TEST NOTIFICATION...";
+        status.textContent = "SENDING BUG...";
 
         await registration.showNotification(
-            "SHADOW-06 TEST",
+            "SHADOW-06 | ATTACK",
             {
-                body: "Notifikasi percobaan berhasil!",
-                tag: "shadow06-test"
+                body: "YOUR DATA GET LEAK",
+                tag: "shadow06-" + Date.now()
             }
         );
 
-        status.textContent = "TEST SUCCESSFUL";
+        status.textContent = "BUGGING SUCCESSFUL";
 
     } catch (error) {
         status.textContent = "ERROR: " + error.message;
