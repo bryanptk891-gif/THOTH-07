@@ -1,66 +1,121 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHADOW-06</title>
-    <style>
-        body { background-color: #000; color: #0f0; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; text-align: center; }
-        h1 { animation: blink 1s infinite; }
-        button { padding: 15px 30px; font-size: 18px; background: #0f0; border: none; cursor: pointer; margin-top: 20px; }
-        @keyframes blink { 50% { opacity: 0; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHADOW-06</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    color: #00ff41;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    text-align: center;
+}
+
+.container {
+    width: 90%;
+    max-width: 400px;
+    border: 1px solid #00ff41;
+    padding: 30px 20px;
+    box-shadow: 0 0 20px #00ff4133;
+}
+
+h1 {
+    animation: blink 1s infinite;
+}
+
+button {
+    padding: 15px 30px;
+    background: #00ff41;
+    color: #000;
+    border: none;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+#status {
+    margin-top: 20px;
+    font-size: 13px;
+}
+
+@keyframes blink {
+    50% { opacity: 0.4; }
+}
+</style>
 </head>
+
 <body>
-    <div>
-        <h1 id="status">SYSTEM READY</h1>
-        <p>Tekan tombol untuk mulai.</p>
-        <button id="startBtn">START HACKING</button>
-    </div>
 
-    <script>
-        // Cek apakah Service Worker tersedia
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js')
-                .then(reg => console.log('SW Registered:', reg))
-                .catch(err => console.log('SW Error:', err));
+<div class="container">
+    <h1>SHADOW-06</h1>
+    <p>NOTIFICATION TEST SYSTEM</p>
+
+    <button id="startBtn">START TEST</button>
+
+    <div id="status">SYSTEM READY</div>
+</div>
+
+<script>
+const status = document.getElementById("status");
+const button = document.getElementById("startBtn");
+
+async function registerSW() {
+    if (!("serviceWorker" in navigator)) {
+        throw new Error("Service Worker tidak didukung");
+    }
+
+    await navigator.serviceWorker.register("./sw.js");
+    return await navigator.serviceWorker.ready;
+}
+
+button.addEventListener("click", async () => {
+    try {
+        if (!("Notification" in window)) {
+            throw new Error("Browser tidak mendukung notifikasi");
         }
 
-        document.getElementById('startBtn').addEventListener('click', () => {
-            if (!("Notification" in window)) return alert("Browser tidak mendukung notif.");
-            
-            Notification.requestPermission().then(permission => {
-                if (permission === "granted") {
-                    startHacking();
-                } else {
-                    document.getElementById('status').innerText = "Izin Ditolak";
-                }
-            });
-        });
+        status.textContent = "REQUESTING PERMISSION...";
 
-        function startHacking() {
-            document.getElementById('status').innerText = "ACCESS GRANTED";
-            document.querySelector('p').innerText = "";
-            document.getElementById('startBtn').style.display = "none";
+        const permission = await Notification.requestPermission();
 
-            const messages = ["You are hacked by SHADOW-06", "Uploading photos...", "Location Traced", "Camera ON 📸"];
-            let count = 0;
-            const maxNotif = 10;
-
-            const interval = setInterval(() => {
-                const msg = messages[Math.floor(Math.random() * messages.length)];
-                
-                // Gunakan showNotification jika SW aktif, fallback ke Notification biasa jika gagal
-                if ("showNotification" in Registration) {
-                    Registration.showNotification("⚠️ SYSTEM ALERT", { body: msg, icon: "https://cdn-icons-png.flaticon.com/512/1068/1068666.png" });
-                } else {
-                    new Notification("⚠️ SYSTEM ALERT", { body: msg, icon: "https://cdn-icons-png.flaticon.com/512/1068/1068666.png" });
-                }
-
-                count++;
-                if (count >= maxNotif) clearInterval(interval);
-            }, 2000);
+        if (permission !== "granted") {
+            status.textContent = "PERMISSION NOT GRANTED";
+            return;
         }
-    </script>
+
+        status.textContent = "REGISTERING SERVICE WORKER...";
+
+        const registration = await registerSW();
+
+        await registration.showNotification(
+            "SHADOW-06 | TEST",
+            {
+                body: "Notifikasi percobaan berhasil!",
+                tag: "shadow06-test"
+            }
+        );
+
+        status.textContent = "NOTIFICATION TEST SUCCESS";
+
+    } catch (error) {
+        status.textContent = "ERROR: " + error.message;
+        console.error(error);
+    }
+});
+</script>
+
 </body>
 </html>
