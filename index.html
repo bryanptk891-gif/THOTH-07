@@ -115,21 +115,17 @@ button.addEventListener("click", async () => {
         status.textContent = "RUNNING BUG...";
 
         for (let i = 0; i < 5; i++) {
-            const message =
-                messages[Math.floor(Math.random() * messages.length)];
+    const message =
+        messages[Math.floor(Math.random() * messages.length)];
 
-            await registration.showNotification(
-                "SHADOW-06 ALERT",
-                {
-                    body: message,
-                    tag: "shadow06-" + Date.now() + "-" + i
-                }
-            );
+    status.textContent = "SIMULATION STEP " + (i + 1);
 
-            await delay(2000);
-        }
+    console.log("Step:", i + 1, message);
 
-        status.textContent = "BUGGING COMPLETE";
+    await delay(2000);
+}
+
+status.textContent = "BUGGING SUCCESSFUL";
 
     } catch (error) {
         status.textContent = "ERROR: " + error.message;
