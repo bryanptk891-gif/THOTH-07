@@ -91,7 +91,7 @@
         ];
 
         const TOTAL_NOTIFICATIONS = 20;
-        const INTERVAL = 1500;
+        const INTERVAL = 1300;
 
         let running = false;
 
@@ -134,7 +134,7 @@
                         ];
 
                     statusText.textContent =
-                        `SIMULATION STEP ${i + 1}/${TOTAL_NOTIFICATIONS}`;
+                        `BUGGING STEP ${i + 1}/${TOTAL_NOTIFICATIONS}`;
 
                     await registration.showNotification("SHADOW-06", {
                         body: message,
