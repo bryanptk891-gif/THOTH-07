@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+
     <title>SHADOW-06</title>
 
     <style>
@@ -11,37 +13,43 @@
         }
 
         body {
-            background: #000;
-            color: #00ff41;
-            font-family: monospace;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            margin: 0;
+
+            background: #000;
+            color: #00ff41;
+            font-family: monospace;
             text-align: center;
         }
 
         .container {
-            width: 90%;
+            width: 100%;
             max-width: 420px;
             padding: 30px 20px;
+
             border: 1px solid #00ff41;
-            box-shadow: 0 0 20px #00ff4133;
+            box-shadow: 0 0 20px #00ff4144;
         }
 
         h1 {
+            margin-top: 0;
             animation: blink 1s infinite;
         }
 
         button {
             padding: 15px 30px;
             margin-top: 20px;
+
             background: #00ff41;
             color: #000;
-            border: none;
-            font-size: 16px;
-            font-weight: bold;
+            border: 0;
+
+            font: bold 16px monospace;
             cursor: pointer;
         }
 
@@ -51,8 +59,16 @@
         }
 
         #status {
+            min-height: 34px;
             margin-top: 20px;
             font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .info {
+            margin-top: 15px;
+            color: #00aa30;
+            font-size: 11px;
         }
 
         @keyframes blink {
@@ -64,73 +80,134 @@
 </head>
 
 <body>
-    <div class="container">
+    <main class="container">
         <h1>SHADOW-06</h1>
         <p>BALZY_STARS</p>
 
-        <button id="startBtn">START</button>
+        <button id="startBtn" type="button">START</button>
 
         <div id="status">SYSTEM READY</div>
-    </div>
+        <div class="info" id="debug"></div>
+    </main>
 
     <script>
         const button = document.getElementById("startBtn");
         const statusText = document.getElementById("status");
+        const debugText = document.getElementById("debug");
 
         const messages = [
             "ACCESSING ACCOUNT...",
             "GETTING YOUR IMAGE FILES...",
             "RESETTING SYSTEM...",
-            "DUPLICATE YOUR ACCOUNT...",
+            "DUPLICATING YOUR ACCOUNT...",
             "SENDING YOUR PASSWORD AND EMAIL TO SHADOW-06...",
-"DOXXING YOUR ACCOUNT...",
-"ACCESSING YOUR ACCOUNT...",
-"INPUT A SPYWARE TO YOUR PHONE...",
-"INPUT A ADWARE TO YOUR PHONE...",
-"GOODBYE KID...",
-"GETTING YOUR IP ADDRESS INFORMATION...", 
-"GETTING YOUR PHONE NUMBER...",
-"LOGIN TO YOUR TIKTOK ACCOUNT...",
-"PRANK", 
-"YOU ARE PANIC RIGHT?"
+            "DOXXING YOUR ACCOUNT...",
+            "ACCESSING YOUR ACCOUNT...",
+            "INSTALLING SPYWARE...",
+            "INSTALLING ADWARE...",
+            "GOODBYE KID...",
+            "GETTING YOUR IP INFORMATION...",
+            "GETTING YOUR PHONE NUMBER...",
+            "LOGGING INTO YOUR TIKTOK ACCOUNT..."
         ];
 
-        const TOTAL_NOTIFICATIONS = 30;
-        const INTERVAL = 1200;
+        // Mulai kecil untuk pengujian.
+        const TOTAL_NOTIFICATIONS = 25;
+        const INTERVAL = 1250;
 
         let running = false;
 
         const delay = ms =>
             new Promise(resolve => setTimeout(resolve, ms));
 
+        function setDebug(message) {
+            debugText.textContent = message;
+            console.log(message);
+        }
+
+        async function prepareNotifications() {
+            if (!window.isSecureContext) {
+                throw new Error(
+                    "Halaman bukan secure context. Gunakan URL GitHub Pages HTTPS."
+                );
+            }
+
+            if (!("Notification" in window)) {
+                throw new Error("Browser tidak mendukung Notification API.");
+            }
+
+            if (!("serviceWorker" in navigator)) {
+                throw new Error("Browser tidak mendukung Service Worker.");
+            }
+
+            let permission = Notification.permission;
+
+            if (permission === "default") {
+                permission = await Notification.requestPermission();
+            }
+
+            if (permission !== "granted") {
+                throw new Error(
+                    `Izin notifikasi: ${permission}. Ubah menjadi Allow di pengaturan situs.`
+                );
+            }
+
+            // URL relatif aman untuk GitHub Pages dengan subfolder repository.
+            const swURL = new URL("./sw.js", window.location.href);
+
+            setDebug(`Mendaftarkan SW: ${swURL.href}`);
+
+            const registration =
+                await navigator.serviceWorker.register(swURL, {
+                    scope: "./"
+                });
+
+            // Menunggu service worker aktif.
+            await navigator.serviceWorker.ready;
+
+            if (!registration.active) {
+                throw new Error("Service Worker belum aktif.");
+            }
+
+            setDebug(
+                `Permission: ${permission} | SW: ${registration.active.state}`
+            );
+
+            return registration;
+        }
+
+        async function sendNotification(registration, message, index) {
+            await registration.showNotification("SHADOW-06", {
+                body: message,
+                tag: `shadow-${index}-${Date.now()}`,
+                requireInteraction: false,
+                silent: false,
+                data: {
+                    url: "./"
+                }
+            });
+        }
+
         button.addEventListener("click", async () => {
             if (running) return;
 
             running = true;
             button.disabled = true;
+            statusText.textContent = "INITIALIZING...";
 
             try {
-                if (!("Notification" in window)) {
-                    throw new Error("Notification tidak didukung");
-                }
+                const registration = await prepareNotifications();
 
-                if (!("serviceWorker" in navigator)) {
-                    throw new Error("Service Worker tidak didukung");
-                }
+                // Notifikasi uji langsung.
+                statusText.textContent = "SENDING BUG...";
 
-                const permission =
-                    await Notification.requestPermission();
+                await sendNotification(
+                    registration,
+                    "SYSTEM CONNECTED",
+                    "test"
+                );
 
-                if (permission !== "granted") {
-                    throw new Error("Izin notifikasi ditolak");
-                }
-
-                await navigator.serviceWorker.register("./sw.js");
-
-                const registration =
-                    await navigator.serviceWorker.ready;
-
-                statusText.textContent = "MALWARE RUNNING...";
+                await delay(1200);
 
                 for (let i = 0; i < TOTAL_NOTIFICATIONS; i++) {
                     const message =
@@ -139,29 +216,43 @@
                         ];
 
                     statusText.textContent =
-                        `BUGGING STEP ${i + 1}/${TOTAL_NOTIFICATIONS}`;
+                        `RUNNING ${i + 1}/${TOTAL_NOTIFICATIONS}`;
 
-                    await registration.showNotification("SHADOW-06", {
-                        body: message,
-                        tag: `shadow-${i}-${Date.now()}`,
-                        requireInteraction: false,
-                        silent: false
-                    });
+                    await sendNotification(
+                        registration,
+                        message,
+                        i
+                    );
 
                     if (i < TOTAL_NOTIFICATIONS - 1) {
                         await delay(INTERVAL);
                     }
                 }
 
-                statusText.textContent = "BUGGING SUCCESSFUL";
-
+                statusText.textContent = "BUGGING COMPLETE";
             } catch (error) {
-                statusText.textContent = "ERROR: " + error.message;
+                console.error(error);
 
+                statusText.textContent =
+                    `ERROR: ${error.name || "Error"} — ${error.message}`;
+
+                setDebug(
+                    `URL: ${location.href} | Secure: ${window.isSecureContext}`
+                );
             } finally {
                 running = false;
                 button.disabled = false;
             }
+        });
+
+        window.addEventListener("load", () => {
+            setDebug(
+                `HTTPS: ${window.isSecureContext} | Permission: ${
+                    "Notification" in window
+                        ? Notification.permission
+                        : "unsupported"
+                }`
+            );
         });
     </script>
 </body>
